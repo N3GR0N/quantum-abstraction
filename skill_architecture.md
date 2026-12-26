@@ -1,14 +1,16 @@
 # Marco Arquitectónico y Estándar de Formato de Skills (`SKILL.md`)
 
+> **Borrador anterior; la taxonomía de niveles está en revisión.**
+
 > **Nota para la dirección de tesis:** Este documento formaliza la arquitectura de abstracción en software cuántico, la estructura de directorios y las especificaciones técnicas que rigen la construcción de cada *skill* (habilidad modular para agentes de IA) dentro del repositorio de investigación.
 
 ---
 
 ## 1. Fundamentación Teórica y Arquitectónica
 
-El desarrollo de software cuántico en la era NISQ (*Noisy Intermediate-Scale Quantum*) sufre de un fuerte acoplamiento vertical: el desarrollador debe gestionar simultáneamente la semántica del problema, la lógica algorítmica y las restricciones físicas del hardware (conectividad de qubits, compuertas nativas y ruido).
+El desarrollo de software cuántico en la era NISQ (*cuántica de escala intermedia ruidosa*) sufre de un fuerte acoplamiento vertical: el desarrollador debe gestionar simultáneamente la semántica del problema, la lógica algorítmica y las restricciones físicas del hardware (conectividad de qubits, compuertas nativas y ruido).
 
-Para mitigar esto mediante agentes asistidos por LLM, se diseña un ecosistema de **skills estratificadas por niveles de abstracción**, evitando fugas de abstracción (*abstraction leaks*) y optimizando el consumo de contexto del modelo.
+Para mitigar esto mediante agentes asistidos por LLM, se diseña un ecosistema de **skills estratificadas por niveles de abstracción**, evitando fugas de abstracción y optimizando el consumo de contexto del modelo.
 
 ### Taxonomía de Capas del Ecosistema Cuántico
 
@@ -22,7 +24,7 @@ Para mitigar esto mediante agentes asistidos por LLM, se diseña un ecosistema d
 
 ---
 
-## 2. Arquitectura de Carga Progresiva (*Progressive Disclosure*)
+## 2. Arquitectura de Carga Progresiva (*Revelación progresiva (progressive disclosure)*)
 
 Para maximizar la precisión del agente, reducir latencia y evitar alucinaciones por saturación de contexto, las skills siguen un modelo de **carga progresiva en 3 etapas**:
 
@@ -38,7 +40,7 @@ Cada skill debe residir en su propio directorio, cuyo nombre debe coincidir exac
 
 ```text
 quantum-abstraction/
-├── SKILL.md                  # Archivo principal obligatorio (Frontmatter + Instrucciones)
+├── SKILL.md                  # Archivo principal obligatorio (Encabezado YAML + Instrucciones)
 ├── scripts/                  # (Opcional) Código ejecutable autocontenido (ej. validadores QASM)
 │   └── validate_ir.py
 ├── references/               # (Opcional) Documentación técnica profunda cargada bajo demanda
@@ -57,25 +59,25 @@ quantum-abstraction/
 
 ## 4. Especificación Formal del Archivo `SKILL.md`
 
-Todo archivo `SKILL.md` se divide en dos secciones: **Frontmatter YAML** (metadatos de control) y **Body Content** (instrucciones operativas en Markdown).
+Todo archivo `SKILL.md` se divide en dos secciones: **Encabezado YAML** (metadatos de control) y **Contenido del Cuerpo** (instrucciones operativas en Markdown).
 
-### 4.1. Reglas del Frontmatter YAML
+### 4.1. Reglas del Encabezado YAML
 
 | Campo | Requerido | Restricciones y Formato |
 | :--- | :--- | :--- |
 | **`name`** | **Sí** | • Máximo **64 caracteres**.<br>• Solo letras minúsculas (`a-z`), números (`0-9`) y guiones medios (`-`).<br>• **No** puede empezar ni terminar con números ni guiones.<br>• Debe coincidir exactamente con el nombre de su carpeta padre.<br>• *Válido:* `quantum-abstraction` / *Inválido:* `Quantum-Abstraction`, `-quantum1` |
 | **`description`** | **Sí** | • Entre **1 y 1024 caracteres**.<br>• Debe explicar **qué** hace la skill y **cuándo** debe ser invocada por el agente de la forma más precisa posible para evitar falsos positivos o alucinaciones. |
 | **`license`** | No | • Nombre corto y estándar de la licencia (ej. `MIT`, `Apache-2.0`). Sin texto adicional. |
-| **`compatibility`**| No | • Entre **1 y 500 caracteres**.<br>• Especifica requisitos de entorno, hardware, SDKs o frameworks necesarios (ej. `Python >=3.10, Qiskit >=1.0, PennyLane`). |
-| **`metadata`** | No | • Mapa arbitrario de pares `clave: "valor"` (ambos tipo string) para trazabilidad académica o de versionado (ej. `author`, `version`, `layer`). |
+| **`compatibility`**| No | • Entre **1 y 500 caracteres**.<br>• Especifica requisitos de entorno, hardware, SDKs o marcos de trabajo necesarios (ej. `Python >=3.10, Qiskit >=1.0, PennyLane`). |
+| **`metadata`** | No | • Mapa arbitrario de pares `clave: "valor"` (ambos tipo cadena de texto) para trazabilidad académica o de versionado (ej. `author`, `version`, `layer`). |
 
-### 4.2. Reglas del Cuerpo (`Body Content`)
+### 4.2. Reglas del Cuerpo
 
 * **Límite de extensión:** Mantener estrictamente **por debajo de las 500 líneas** (y < 5000 tokens). Si la lógica supera este umbral, delegar detalles técnicos hacia `references/`.
 * **Estructura recomendada:**
   1. **Instrucciones paso a paso:** Flujo determinista que el agente debe ejecutar.
-  2. **Ejemplos de Input / Output:** Pares concretos de entrada y salida esperada (*few-shot prompting*).
-  3. **Casos límite (*Edge Cases*):** Cómo actuar ante ambigüedades, falta de dependencias o código altamente acoplado.
+  2. **Ejemplos de Entrada / Salida:** Pares concretos de entrada y salida esperada (*aprendizaje con pocos ejemplos*).
+  3. **Casos límite:** Cómo actuar ante ambigüedades, falta de dependencias o código altamente acoplado.
   4. **Punteros a recursos:** Indicaciones explícitas de cuándo leer `references/` o ejecutar `scripts/`.
 
 ---
@@ -107,20 +109,20 @@ Identificá en qué capa se encuentra el código o requerimiento del usuario:
 3. **Código Acoplado a SDK/Hardware** (llamadas directas a `QuantumCircuit`, `qml.device`, transpiladores específicos).
 
 ## Paso 2: Aplicación de Patrones de Desacoplamiento
-- Si el código está acoplado a un SDK, proponé una interfaz abstracta utilizando el patrón **Adapter** o **Strategy**.
-- Separá la definición del *ansatz* u oráculo de la configuración del *backend* (simulador o QPU).
+- Si el código está acoplado a un SDK, proponé una interfaz abstracta utilizando el patrón **Adaptador** o **Estrategia**.
+- Separá la definición del *ansatz* u oráculo de la configuración del *backend de ejecución* (simulador o QPU).
 - Para ver ejemplos detallados de patrones de diseño por SDK, consultá `references/REFERENCE.md`.
 
 ## Paso 3: Validación y Entrega
 - Entregá el código refactorizado manteniendo la semántica cuántica original.
 - Si se genera representación intermedia (OpenQASM), ejecutá `scripts/validate_ir.py` (si está disponible en el entorno) para verificar sintaxis.
 
-## Ejemplos (Input / Output)
+## Ejemplos (Entrada / Salida)
 
-### Input
+### Entrada
 > "Tengo este circuito Bell en Qiskit y quiero que mi sistema no dependa directamente de IBM para poder probarlo luego en PennyLane."
 
-### Output Esperado
+### Salida Esperada
 1. Definición de una interfaz base abstracta `QuantumBackendInterface`.
 2. Implementación concreta `QiskitBellAdapter`.
 3. Explicación breve de cómo inyectar un futuro `PennyLaneBellAdapter` sin modificar el flujo principal.

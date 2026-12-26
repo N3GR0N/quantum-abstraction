@@ -1,4 +1,4 @@
-# Fictional level
+# Nivel ficticio
 
 | Aspecto | Borrador |
 | :--- | :--- |
