@@ -125,6 +125,7 @@ Identificá en qué capa se encuentra el código o requerimiento del usuario:
 2. Implementación concreta `QiskitBellAdapter`.
 3. Explicación breve de cómo inyectar un futuro `PennyLaneBellAdapter` sin modificar el flujo principal.
 
+
 ## Casos Límite
 - **Código con ruido o calibración física explícita:** No eliminar las configuraciones de mitigación de errores; encapsularlas dentro de un objeto de configuración de ejecución (`ExecutionConfig`) pasado al adaptador.
 - **Falta de contexto sobre el SDK destino:** Utilizar OpenQASM 3.0 o pseudocódigo estructural tipado en Python como representación intermedia neutral.
